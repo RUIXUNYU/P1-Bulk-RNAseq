@@ -1,25 +1,29 @@
 # P1 - Bulk RNA-seq Differential Expression Analysis
 
+**Project status: analysis complete and independently reproduced.** The verified environment was Ubuntu 24.04 under WSL2 with R 4.3.3 and Bioconductor 3.18. Reproduction used the packaged `airway` counts and the archived, checksum-verified GO and KEGG inputs.
+
 ## Research question
 
 How does dexamethasone change gene expression in primary human airway smooth muscle cells after accounting for baseline differences between donor cell lines? Airway smooth muscle contributes to airway narrowing in asthma and is exposed to glucocorticoid treatment. This paired reanalysis identifies transcriptomic responses to dexamethasone and explores functions over-represented among genes with higher or lower expression.
 
 ## Data and experimental design
 
-The source study profiled four primary human airway smooth muscle cell lines. The [GEO series GSE52778](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE52778) contains 16 samples across vehicle control, dexamethasone, albuterol, and the combined treatment. The corresponding reads are archived under [SRA study SRP033351](https://www.ncbi.nlm.nih.gov/sra?term=SRP033351). The primary publication is [Himes et al. (2014), PLOS ONE 9(6), e99625](https://doi.org/10.1371/journal.pone.0099625), PMID 24926665.
+The source study profiled four primary human airway smooth muscle cell lines. The [GEO series GSE52778](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE52778&targ=self&form=text&view=brief) contains 16 samples across vehicle control, dexamethasone, albuterol, and the combined treatment. The corresponding reads are archived under [SRA study SRP033351](https://www.ncbi.nlm.nih.gov/sra?term=SRP033351). The primary publication is [Himes et al. (2014), PLOS ONE 9(6), e99625](https://doi.org/10.1371/journal.pone.0099625), PMID 24926665.
 
 This project uses the eight-sample subset in [Bioconductor airway 1.22.0](https://bioconductor.uib.no/packages/3.18/data/experiment/html/airway.html). Each donor cell line contributes one vehicle control (`untrt`) and one sample treated with 1 µM dexamethasone for 18 hours (`trt`). Neither group received albuterol. All four pairs were retained. The input is the packaged 63,677 × 8 integer count matrix. The package documents STAR alignment to GRCh37 with Ensembl release 75 annotation, followed by gene-level counting with `summarizeOverlaps()`. The historical BioMart snapshot used for the exact counting features remains to be confirmed. This workflow begins with the packaged counts.
 
 ## Analysis workflow
 
 1. Match the sample metadata to the count columns. Keep genes with at least 10 raw counts in at least 4 samples. Use variance-stabilized counts for PCA and the Euclidean sample-distance heatmap.
-2. Fit DESeq2 to the raw counts with the paired design `~ cell + dex`. Compare `trt` with `untrt` using a two-sided Wald test and Benjamini–Hochberg (BH) correction. Inspect the dispersion fit, MA plot, and Cook’s distance.
-3. Define differential expression at `padj < 0.05`. Use the sign of the unshrunken log₂ fold change to split upregulated and downregulated genes. Retain significant genes with absolute log₂ fold change below 1. The volcano plot omits the 313 genes with unavailable adjusted P values and reports that omission.
-4. Test GO BP, MF, CC, and human KEGG enrichment separately for each direction. Use the audited, database-specific background and a one-sided hypergeometric test for terms with 10–500 background genes. Apply BH separately within each of the eight database-by-direction families, including zero-overlap tests.
+2. Fit DESeq2 to the raw counts with the paired design `~ cell + dex`. Compare `trt` with `untrt` using a two-sided Wald test and Benjamini–Hochberg (BH) correction. Inspect the dispersion fit, MA plot, and Cook’s distance. [DESeq2 and sample QC script](scripts/airway_deseq2.R)
+3. Define differential expression at `padj < 0.05`. Use the sign of the unshrunken log₂ fold change to split upregulated and downregulated genes. Retain all significant genes, including those with an absolute log₂ fold change below 1, and count this subset separately. The volcano plot omits the 313 genes with unavailable adjusted P values and reports that omission. [Volcano, DEG, and background-audit script](scripts/airway_volcano_deg.R)
+4. Test GO BP, MF, CC, and human KEGG enrichment separately for each direction. Use the audited, database-specific background and a one-sided hypergeometric test for terms with 10–500 background genes. Apply BH separately within each of the eight database-by-direction families, including zero-overlap tests. [GO and KEGG enrichment script](scripts/airway_enrichment.R)
 
 ## Results
 
-Of the 63,677 input features, 16,139 passed prefiltering and 15,826 had an adjusted P value. At `padj < 0.05`, 4,081 genes were significant, with 2,190 higher and 1,891 lower in the dexamethasone condition. Of those, 3,130 had an absolute log₂ fold change below 1. PCA explained 43.0% and 25.4% of variation on PC1 and PC2, respectively.
+Of the 63,677 input features, 16,139 passed prefiltering and 15,826 had an adjusted P value. At `padj < 0.05`, 4,081 genes were significant, with 2,190 higher and 1,891 lower in the dexamethasone condition. Of those, 3,130 had an absolute log₂ fold change below 1. In the PCA of the 500 most variable genes in the variance-stabilized counts, PC1 and PC2 explained 43.0% and 25.4% of the variance, respectively.
+
+The upregulated and downregulated sets yielded 34 and 20 significant GO Biological Process terms and 81 and 14 significant KEGG pathways, respectively, at `p.adjust < 0.05` within each test family. Actin cytoskeleton organization and regulation of the actin cytoskeleton were among the enriched terms for upregulated genes. Cell adhesion and collagen-containing extracellular matrix were among the enriched terms for downregulated genes. [Enrichment summary](results/enrichment_airway/enrichment_summary.tsv)
 
 | Output | Files |
 |---|---|
@@ -31,13 +35,20 @@ The complete DESeq2 table is generated at `results/large/deseq2_airway/different
 
 ## Reproduce the analysis
 
-**Independent reproduction passed on Ubuntu 24.04 under WSL2 with R 4.3.3, Bioconductor 3.18, and Cairo graphics.** The check used a fresh project directory and an empty R package library isolated from the existing user and site libraries. All 58 packages in the source-installation plan, including the seven direct dependencies, were installed at their recorded versions. The three-stage run reproduced all 17 statistical and audit tables byte for byte. It also reproduced six PNGs byte for byte and three PDFs with identical page renders. Other operating systems, R versions, and compiler toolchains remain unverified.
+### Verification scope
+
+- **Verified environment.** Ubuntu 24.04 WSL2, R 4.3.3, Bioconductor 3.18, and Cairo graphics. The run used a fresh project directory and an empty R package library isolated from the existing user and site libraries. All 58 source packages, including the seven direct dependencies, installed at their recorded versions.
+- **Verified outputs.** The three-stage run reproduced 17 statistical and audit tables and six PNGs byte for byte. The pages of all three PDFs rendered identically to the original exports.
+- **Verified inputs.** `airway` 1.22.0 supplied the gene counts. Enrichment used the Bioconductor 3.18 annotation databases `org.Hs.eg.db` and `GO.db` 3.18.0 and the archived KEGG human pathway files from the original run. All six annotation files matched their recorded SHA-256 hashes.
+- **Outside the verification scope.** Other operating systems, R versions, and compiler toolchains, the use of newer or live GO or KEGG data, and rebuilding the original gene-count matrix from FASTQ. Exact reproduction from a fresh checkout requires the archived annotation files in addition to the repository contents.
 
 [Direct package versions](reproducibility/r-package-versions.tsv) and [annotation checksums](reproducibility/annotation-sha256.txt) are recorded. The full independent-run logs and resolved package installation plan are archived locally under `outputs/logs/independent_reproduction/`. The project version manifest covers direct dependencies. For the specific transitive versions used in the verification, consult the archived installation plan.
 
 The analysis scripts completed without R warnings or errors. Source installation emitted two DESeq2 warnings for a deprecated Armadillo API and 49 RSQLite warnings. Of the RSQLite warnings, 48 came from bundled Boost concept checks. One flagged a potentially unsafe `fclose()` call in an import error path. This workflow opens the annotation databases read-only and queries existing tables. The file-import path was outside the scope of verification. The archived logs contain the full compiler output.
 
-1. Set up R 4.3.3 with [Bioconductor 3.18](https://www.bioconductor.org/news/bioc_3_18_release/). Install the listed Bioconductor and CRAN packages at the recorded versions, using release or archive packages where needed. Verify the prerequisites from the project root:
+### Run the workflow
+
+1. Set up R 4.3.3 with Bioconductor 3.18. Install the listed Bioconductor and CRAN packages at the recorded versions, using release or archive packages where needed. See the [archived Bioconductor 3.18 installation guidance for DESeq2](https://bioconductor.uib.no/packages/3.18/bioc/html/DESeq2.html). Verify the prerequisites from the project root:
 
    ```sh
    Rscript --vanilla -e '
@@ -57,7 +68,7 @@ The analysis scripts completed without R warnings or errors. Source installation
    (cd "$annotation_dir" && sha256sum -c "$project_dir/reproducibility/annotation-sha256.txt")
    ```
 
-3. Run the three stages in order. Use a fresh run directory because the scripts protect their default output directories from overwrite and the later scripts read the earlier stages’ default paths.
+3. Once all six annotation checks pass, run the three stages in order from the project root in the same shell. Use a fresh run directory because the scripts protect their default output directories from overwrite and stages two and three read the default paths from the preceding stages.
 
    ```sh
    set -e
