@@ -1,0 +1,8 @@
+package	version	repository	role
+airway	1.22.0	Bioconductor 3.18	packaged count matrix and sample metadata
+DESeq2	1.42.1	Bioconductor 3.18	model fitting and statistical diagnostics
+SummarizedExperiment	1.32.0	Bioconductor 3.18	count and metadata accessors
+ggplot2	4.0.5	CRAN	PCA, volcano, and enrichment graphics
+pheatmap	1.0.13	CRAN	sample-distance heatmap
+DBI	1.4.0	CRAN	read-only annotation database queries
+RSQLite	3.54.1	CRAN	SQLite annotation backend
