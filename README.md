@@ -1,6 +1,21 @@
 # P1 - Bulk RNA-seq Differential Expression Analysis
 
+- **Research goal.** Measure the transcriptional response to dexamethasone in donor-matched human airway smooth muscle cells.
+- **My contribution.** I independently prepared the packaged gene counts and sample metadata, ran the statistical analyses, created the figures, and documented the workflow.
+- **Main finding.** The paired analysis identified 4,081 significant genes at `padj < 0.05`. Genes with higher expression after dexamethasone treatment were enriched for actin cytoskeleton terms.
+- **Tools and repository.** R, Bioconductor (`airway` and DESeq2), and ggplot2. [P1-Bulk-RNAseq on GitHub](https://github.com/RUIXUNYU/P1-Bulk-RNAseq)
+
 **Project status: analysis complete and independently reproduced.** The verified environment was Ubuntu 24.04 under WSL2 with R 4.3.3 and Bioconductor 3.18. Reproduction used the packaged `airway` counts and the archived, checksum-verified GO and KEGG inputs.
+
+## Quick start
+
+Run a standalone demonstration of the paired DESeq2 workflow with the packaged `airway` counts. Use a Cairo-enabled R installation with `airway`, `DESeq2`, `ggplot2`, and `pheatmap`. The tested versions are listed in the [R dependency manifest](reproducibility/r-package-versions.tsv).
+
+```sh
+bash quick_start.sh
+```
+
+The [quick-start script](quick_start.sh) runs the DESeq2 stage in a new temporary directory and prints the directory path. It generates a differential expression table, QC summaries, and diagnostic plots including PCA and MA. The example needs neither FASTQ files nor GO/KEGG resources. See [Reproduce the analysis](#reproduce-the-analysis) for the full three-stage workflow and formal results.
 
 ## Research question
 
@@ -18,6 +33,8 @@ This project uses the eight-sample subset in [Bioconductor airway 1.22.0](https:
 2. Fit DESeq2 to the raw counts with the paired design `~ cell + dex`. Compare `trt` with `untrt` using a two-sided Wald test and Benjamini–Hochberg (BH) correction. Inspect the dispersion fit, MA plot, and Cook’s distance. [DESeq2 and sample QC script](scripts/airway_deseq2.R)
 3. Define differential expression at `padj < 0.05`. Use the sign of the unshrunken log₂ fold change to split upregulated and downregulated genes. Retain all significant genes, including those with an absolute log₂ fold change below 1, and count this subset separately. The volcano plot omits the 313 genes with unavailable adjusted P values and reports that omission. [Volcano, DEG, and background-audit script](scripts/airway_volcano_deg.R)
 4. Test GO BP, MF, CC, and human KEGG enrichment separately for each direction. Use the audited, database-specific background and a one-sided hypergeometric test for terms with 10–500 background genes. Apply BH separately within each of the eight database-by-direction families, including zero-overlap tests. [GO and KEGG enrichment script](scripts/airway_enrichment.R)
+
+The [analysis decision log](docs/decision-log.md) records the rationale and limitations of the choices used in the formal workflow.
 
 ## Results
 
