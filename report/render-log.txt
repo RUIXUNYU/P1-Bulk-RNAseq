@@ -1,0 +1,22 @@
+pandoc 
+  to: html
+  output-file: analysis.html
+  standalone: true
+  embed-resources: true
+  section-divs: true
+  html-math-method: mathjax
+  wrap: none
+  default-image-extension: png
+  toc: true
+  number-sections: true
+  
+metadata
+  document-css: false
+  link-citations: true
+  date-format: long
+  lang: en
+  title: Paired bulk RNA-seq of dexamethasone-treated airway smooth muscle
+  subtitle: P1 v1.0 scientific report
+  
+Output created: analysis.html
+

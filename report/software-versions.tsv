@@ -1,0 +1,17 @@
+component	version	context
+Quarto	1.11.10	Official Linux amd64 tarball, isolated install, used to render
+Pandoc	3.10	Bundled with Quarto, used to render
+Chrome Headless Shell	159.0.8154.112	Used to validate the rendered HTML
+Platform	Ubuntu 24.04 WSL2 x86_64	Report rendering host
+R	4.3.3	Host environment inspection only, not used during rendering
+Bioconductor	3.18	Host environment inspection only
+BiocManager	1.30.28	Installed on host
+airway	1.22.0	Installed on host and recorded source of saved counts
+DESeq2	1.42.1	Installed on host and recorded for formal analysis
+ggplot2	4.0.5	Installed on host
+pheatmap	1.0.13	Installed on host
+RSQLite	3.54.1	Installed on host
+AnnotationDbi	1.64.1	Installed on host
+org.Hs.eg.db	3.18.0	Historical external input, reported from verified SQLite evidence
+GO.db	3.18.0	Historical external input, reported from verified SQLite evidence
+renv	1.3.1	Previously validated in an isolated restore, not loaded or installed for this report

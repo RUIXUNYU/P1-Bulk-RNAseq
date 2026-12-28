@@ -1,0 +1,10 @@
+paired	unpaired	genes
+down	down	1153
+not_significant	down	52
+up	down	0
+down	not_significant	732
+not_significant	not_significant	11629
+up	not_significant	664
+down	up	0
+not_significant	up	47
+up	up	1521

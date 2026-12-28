@@ -5,7 +5,7 @@
 - **Main finding.** The paired analysis identified 4,081 significant genes at `padj < 0.05`. Genes with higher expression after dexamethasone treatment were enriched for actin cytoskeleton terms.
 - **Tools and repository.** R, Bioconductor (`airway` and DESeq2), and ggplot2. [P1-Bulk-RNAseq on GitHub](https://github.com/RUIXUNYU/P1-Bulk-RNAseq)
 
-**Project status: analysis complete and independently reproduced.** The verified environment was Ubuntu 24.04 under WSL2 with R 4.3.3 and Bioconductor 3.18. Reproduction used the packaged `airway` counts and the archived, checksum-verified GO and KEGG inputs.
+**Project status.** The primary analysis is complete and was independently reproduced on Ubuntu 24.04 under WSL2 with R 4.3.3 and Bioconductor 3.18, using the packaged `airway` counts and archived, checksum-verified annotations. G1–G3 are complete and verified locally. Public release of their artifacts and clean-clone verification are pending.
 
 ## Quick start
 
@@ -15,7 +15,7 @@ Run a standalone demonstration of the paired DESeq2 workflow with the packaged `
 bash quick_start.sh
 ```
 
-The [quick-start script](quick_start.sh) runs the DESeq2 stage in a new temporary directory and prints the directory path. It generates a differential expression table, QC summaries, and diagnostic plots including PCA and MA. The example needs neither FASTQ files nor GO/KEGG resources. See [Reproduce the analysis](#reproduce-the-analysis) for the full three-stage workflow and formal results.
+The [quick-start script](quick_start.sh) runs the DESeq2 stage in a new temporary directory and prints the directory path. It generates a differential expression table, QC summaries, and diagnostic plots including PCA and MA. The example needs neither FASTQ files nor GO/KEGG resources. See the [public workflow](#public-workflow-de-and-g1g3) and the separate [historical enrichment workflow](#historical-enrichment-with-authorized-inputs).
 
 ## Research question
 
@@ -46,9 +46,37 @@ The upregulated and downregulated sets yielded 34 and 20 significant GO Biologic
 |---|---|
 | Sample and model diagnostics | [PCA](results/deseq2_airway/pca.png), [sample-distance heatmap](results/deseq2_airway/sample_distances.png), [MA plot](results/deseq2_airway/ma_plot.png), [dispersion fit](results/deseq2_airway/dispersion_plot.png), [Cook’s distance](results/deseq2_airway/cooks_distance.png), [QC table](results/deseq2_airway/sample_qc.tsv), [DESeq2 summary](results/deseq2_airway/analysis_summary.tsv) |
 | Differential expression | [Volcano PNG](results/volcano_deg/volcano.png), [volcano PDF](results/volcano_deg/volcano.pdf), [upregulated genes](results/volcano_deg/deg_up.tsv), [downregulated genes](results/volcano_deg/deg_down.tsv), [screening summary](results/volcano_deg/screening_summary.tsv) |
-| Functional enrichment | [Dotplots](results/enrichment_airway/dotplot.pdf), [barplots](results/enrichment_airway/barplot.pdf), [summary](results/enrichment_airway/enrichment_summary.tsv), [background and mapping rules](results/volcano_deg/enrichment_background_rules.md), [background coverage](results/volcano_deg/enrichment_background_summary.tsv), [analysis parameters](results/enrichment_airway/analysis_parameters.md) |
+| Functional enrichment | [Aggregate summary](results/enrichment_airway/enrichment_summary.tsv), [background and mapping rules](results/volcano_deg/enrichment_background_rules.md), [background coverage](results/volcano_deg/enrichment_background_summary.tsv), [analysis parameters](results/enrichment_airway/analysis_parameters.md) |
 
-The complete DESeq2 table is generated at `results/large/deseq2_airway/differential_expression.tsv`. The eight full enrichment tables are generated at `results/large/enrichment_airway/{BP,MF,CC,KEGG}_{up,down}.tsv`. The gene-level background audit is generated at `results/large/volcano_deg/background_membership.tsv`. These complete tables, the local KEGG snapshots, and the logs under `outputs/logs/` are Git-ignored. Use the workflow below to regenerate the tables or obtain the archived outputs from the project maintainer.
+The workflow generates the complete DESeq2 table at `results/large/deseq2_airway/differential_expression.tsv`. The eight full enrichment tables and per-gene background audit remain local reference outputs. The v1.0 download scope includes one authoritative copy of the full DESeq2 table and seven G1/G2 tables. These eight downloads are pending publication.
+
+## Sensitivity analyses and expression heatmap
+
+The paired `~ cell + dex` model and the 10-count prefilter remain the primary analysis. The summaries below describe the completed local analyses.
+
+- [G1: Donor pairing](#g1-donor-pairing)
+- [G2: Low-count filtering](#g2-low-count-filtering)
+- [G3: Descriptive expression heatmap](#g3-descriptive-expression-heatmap)
+
+### G1 donor pairing
+
+To assess the effect of accounting for donors, we compared `~ cell + dex` with `~ dex` on the same samples and prefiltered genes. Across 16,139 jointly estimable genes, the Spearman correlation of log₂ fold changes was 0.9946. Among 15,798 genes with valid adjusted P values in both fits, 2,674 passed `padj < 0.05` in both (Jaccard 0.6414). The unpaired fit is a sensitivity comparison.
+
+### G2 low-count filtering
+
+To assess prefilter sensitivity, we refit the paired model at 5, 10, and 20 raw counts in at least four samples, applying BH separately to each fit. The 10-count fit matched the formal results. Compared with that baseline, the 5- and 20-count fits had DEG Jaccard similarities of 0.9873 and 0.9848, respectively, among genes with valid adjusted P values in both fits.
+
+### G3 descriptive expression heatmap
+
+The heatmap displays 20 upregulated and 20 downregulated genes from the formal results using design-aware VST (`blind = FALSE`) and row-wise z-scores. Gene rows were clustered separately by direction, and sample columns were kept in donor pairs. This display describes relative expression patterns in the same eight samples and provides no independent statistical validation.
+
+## v1.0 release scope
+
+The v1.0 scope is frozen to 56 repository candidates and eight statistical downloads. Quarto is a separate report deliverable. The standalone metadata CSV, literature evidence matrix, and English research talk are deferred for this release.
+
+The two mixed GO/KEGG PDFs, `results/enrichment_airway/dotplot.pdf` and `results/enrichment_airway/barplot.pdf`, were already present on the public default branch at baseline commit `3da3a89c6909a6ef09408ae294f050b22130c1d6`. They are historical outputs excluded from the v1.0 file list, download assets, and report. The repository history and existing files retain their current state.
+
+The [project MIT license](LICENSE) covers the project software and documentation. The upstream [airway 1.22.0 package](https://bioconductor.uib.no/packages/3.18/data/experiment/html/airway.html) lists LGPL and cites the Himes et al. study. See the [KEGG terms of use](https://www.kegg.jp/kegg/legal.html) for the external resource. The public scope includes aggregate enrichment results and input checksums. Historical KEGG snapshots and authorization-pending materials remain outside the v1.0 distribution.
 
 ## Reproduce the analysis
 
@@ -57,15 +85,41 @@ The complete DESeq2 table is generated at `results/large/deseq2_airway/different
 - **Verified environment.** Ubuntu 24.04 WSL2, R 4.3.3, Bioconductor 3.18, and Cairo graphics. The run used a fresh project directory and an empty R package library isolated from the existing user and site libraries. All 58 source packages, including the seven direct dependencies, installed at their recorded versions.
 - **Verified outputs.** The three-stage run reproduced 17 statistical and audit tables and six PNGs byte for byte. The pages of all three PDFs rendered identically to the original exports.
 - **Verified inputs.** `airway` 1.22.0 supplied the gene counts. Enrichment used the Bioconductor 3.18 annotation databases `org.Hs.eg.db` and `GO.db` 3.18.0 and the archived KEGG human pathway files from the original run. All six annotation files matched their recorded SHA-256 hashes.
+- **Verified locked environment.** An isolated `renv` restore matched all 58 recorded versions, and Quick Start matched its eight reference outputs. See the [lockfile](renv.lock) and [restore evidence](reproducibility/renv-validation.md).
+- **Local validation of G1–G3.** Same-environment reruns matched the G1 and G2 output files and the five G3 tables. The validation scope for the formal workflow above does not extend to a public clean clone of the supplemented project.
 - **Outside the verification scope.** Other operating systems, R versions, and compiler toolchains, the use of newer or live GO or KEGG data, and rebuilding the original gene-count matrix from FASTQ. Exact reproduction from a fresh checkout requires the archived annotation files in addition to the repository contents.
 
 [Direct package versions](reproducibility/r-package-versions.tsv) and [annotation checksums](reproducibility/annotation-sha256.txt) are recorded. The full independent-run logs and resolved package installation plan are archived locally under `outputs/logs/independent_reproduction/`. The project version manifest covers direct dependencies. For the specific transitive versions used in the verification, consult the archived installation plan.
 
-The analysis scripts completed without R warnings or errors. Source installation emitted two DESeq2 warnings for a deprecated Armadillo API and 49 RSQLite warnings. Of the RSQLite warnings, 48 came from bundled Boost concept checks. One flagged a potentially unsafe `fclose()` call in an import error path. This workflow opens the annotation databases read-only and queries existing tables. The file-import path was outside the scope of verification. The archived logs contain the full compiler output.
+In the earlier full run, the analysis scripts completed without R warnings or errors. Source installation emitted two DESeq2 warnings for a deprecated Armadillo API and 49 RSQLite warnings. Of the RSQLite warnings, 48 came from bundled Boost concept checks. One flagged a potentially unsafe `fclose()` call in an import error path. This workflow opens the annotation databases read-only and queries existing tables. The file-import path was outside the scope of verification. The archived logs contain the full compiler output. The later Quick Start import warning is documented in the [restore evidence](reproducibility/renv-validation.md).
 
-### Run the workflow
+### Public workflow: DE and G1–G3
 
-1. Set up R 4.3.3 with Bioconductor 3.18. Install the listed Bioconductor and CRAN packages at the recorded versions, using release or archive packages where needed. See the [archived Bioconductor 3.18 installation guidance for DESeq2](https://bioconductor.uib.no/packages/3.18/bioc/html/DESeq2.html). Verify the prerequisites from the project root:
+Public clean-clone acceptance is pending. Restore the isolated R library using the [restore instructions](reproducibility/renv-validation.md), then run `bash quick_start.sh`. The intended public checks cover the formal paired DESeq2 stage and G1–G3. G3 uses the checked-in formal upregulated and downregulated DEG tables with the regenerated DESeq2 and sample QC outputs. These checks use no KEGG snapshots.
+
+From the candidate repository root, set and export `P1_RESTORE_LIB` to the absolute restored-library path, then run in a fresh directory:
+
+```sh
+set -e
+export R_LIBS_USER="$P1_RESTORE_LIB" R_LIBS_SITE=NULL
+unset R_LIBS
+run_dir=$(mktemp -d)
+mkdir -p "$run_dir/scripts" "$run_dir/results/volcano_deg" "$run_dir/outputs/logs"
+cp scripts/airway_deseq2.R scripts/sensitivity_pairing.R scripts/sensitivity_low_count.R \
+   scripts/airway_gene_heatmap.R "$run_dir/scripts/"
+cp results/volcano_deg/deg_up.tsv results/volcano_deg/deg_down.tsv "$run_dir/results/volcano_deg/"
+cd "$run_dir"
+Rscript --vanilla scripts/airway_deseq2.R > outputs/logs/deseq2_airway.log 2>&1
+Rscript --vanilla scripts/sensitivity_pairing.R > outputs/logs/sensitivity_pairing.log 2>&1
+Rscript --vanilla scripts/sensitivity_low_count.R > outputs/logs/sensitivity_low_count.log 2>&1
+Rscript --vanilla scripts/airway_gene_heatmap.R > outputs/logs/airway_gene_heatmap.log 2>&1
+```
+
+Compare the regenerated DE table, QC and G1–G3 outputs with the formal references and the published artifacts when available. Use the existing Volcano figure and DEG tables for public reporting. Regeneration by the combined Volcano and background script requires the historical KEGG input described below.
+
+### Historical enrichment with authorized inputs
+
+1. Use the same isolated R 4.3.3 and Bioconductor 3.18 library as in the public route. Verify the prerequisites from the project root:
 
    ```sh
    Rscript --vanilla -e '
@@ -77,13 +131,15 @@ The analysis scripts completed without R warnings or errors. Source installation
    '
    ```
 
-2. Prepare a local annotation directory. Extract `org.Hs.eg.db/inst/extdata/org.Hs.eg.sqlite` and `GO.db/inst/extdata/GO.sqlite` from the [Bioconductor 3.18 annotation packages](https://bioconductor.uib.no/packages/3.18/data/annotation/) `org.Hs.eg.db_3.18.0.tar.gz` and `GO.db_3.18.0.tar.gz`. Add the saved files `conv_ncbi-geneid_hsa`, `link_pathway_hsa`, `list_pathway_hsa`, and `info_pathway` from `results/large/enrichment_airway/annotation_snapshots/` in the original run or from an archived copy. KEGG’s live service may return newer data. For reproduction of these results, use snapshots that match the recorded hashes:
+2. Prepare a local annotation directory. Extract `org.Hs.eg.db/inst/extdata/org.Hs.eg.sqlite` and `GO.db/inst/extdata/GO.sqlite` from the official [org.Hs.eg.db 3.18.0](https://bioconductor.uib.no/packages/3.18/data/annotation/html/org.Hs.eg.db.html) and [GO.db 3.18.0](https://bioconductor.uib.no/packages/3.18/data/annotation/html/GO.db.html) source archives. The extracted SQLite files passed integrity and SHA-256 checks. Obtain authorized copies of `conv_ncbi-geneid_hsa`, `link_pathway_hsa`, `list_pathway_hsa`, and `info_pathway` from the historical snapshot. Verify all six files:
 
    ```sh
    project_dir=$(pwd)
    annotation_dir=/absolute/path/to/annotation-snapshots
    (cd "$annotation_dir" && sha256sum -c "$project_dir/reproducibility/annotation-sha256.txt")
    ```
+
+   Historical KEGG redistribution remains unverified. Use the recorded snapshots for exact reproduction. Current KEGG API responses are outside that scope. If the four authorized inputs are unavailable, record the combined Volcano/background stage and historical enrichment clean-clone test as unverified.
 
 3. Once all six annotation checks pass, run the three stages in order from the project root in the same shell. Use a fresh run directory because the scripts protect their default output directories from overwrite and stages two and three read the default paths from the preceding stages.
 
@@ -98,7 +154,7 @@ The analysis scripts completed without R warnings or errors. Source installation
    Rscript --vanilla scripts/airway_enrichment.R "$annotation_dir" > outputs/logs/enrichment_airway.log 2>&1
    ```
 
-   Compare the new summaries with the linked results, including the 4,081 DEG and the separate GO and KEGG counts. The scripts read the packaged counts and do not require FASTQ downloads.
+   Compare the new summaries with the formal results, including the 4,081 DEG and the separate GO and KEGG counts. End-to-end historical reproduction from a clean clone has not been completed for this release candidate.
 
 ## Limitations
 

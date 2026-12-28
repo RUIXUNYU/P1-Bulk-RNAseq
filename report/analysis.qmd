@@ -1,0 +1,141 @@
+---
+title: "Paired bulk RNA-seq of dexamethasone-treated airway smooth muscle"
+subtitle: "P1 v1.0 scientific report"
+execute:
+  enabled: false
+format:
+  html:
+    toc: true
+    number-sections: true
+    embed-resources: true
+---
+
+> **Release status.** This report presents the completed analysis from saved tables and figures. The locked R environment was restored and Quick Start ran in a separate library under Ubuntu 24.04 WSL2, R 4.3.3 and Bioconductor 3.18. Public clean-clone validation remains pending.
+
+## Introduction
+
+Glucocorticoids such as dexamethasone can alter transcription in human airway smooth muscle cells. This reanalysis asks which genes respond to dexamethasone after accounting for differences between donor cell lines, and which functions are over-represented among responsive genes.
+
+## Experimental design
+
+The analysis uses the packaged gene counts from Bioconductor `airway` 1.22.0. The underlying experiment is [GEO GSE52778](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE52778) / [SRA SRP033351](https://www.ncbi.nlm.nih.gov/sra?term=SRP033351) from [Himes et al. (2014)](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0099625). Four donor-derived cell lines each contribute a vehicle control and a sample exposed to 1 µM dexamethasone for 18 hours. Neither arm received albuterol. The design contains eight samples in four donor pairs. The metadata record donor cell line in `cell` and treatment in `dex`.
+
+## Data processing and quality control
+
+The input was a matrix of 63,677 genes by eight samples, with raw integer counts. Genes needed at least 10 counts in at least four samples to enter the model. All eight samples were retained.
+
+::: {.table-responsive}
+
+| Run | Cell line | Treatment | Total gene counts | Detected genes |
+| --- | --- | --- | --- | --- |
+| SRR1039508 | N61311 | untrt | 20,637,971 | 24,633 |
+| SRR1039509 | N61311 | trt | 18,809,481 | 24,527 |
+| SRR1039512 | N052611 | untrt | 25,348,649 | 25,699 |
+| SRR1039513 | N052611 | trt | 15,163,415 | 23,124 |
+| SRR1039516 | N080611 | untrt | 24,448,408 | 25,508 |
+| SRR1039517 | N080611 | trt | 30,818,215 | 25,998 |
+| SRR1039520 | N061011 | untrt | 19,126,151 | 24,662 |
+| SRR1039521 | N061011 | trt | 21,164,133 | 23,991 |
+
+:::
+
+Source: [sample QC table](../results/deseq2_airway/sample_qc.tsv). Treatment and control are paired within each cell line. The model rank was 5, with 3 residual degrees of freedom. The run recorded 124 dispersion outliers and 0 genes excluded by Cook's filtering. The dispersion fit and Cook's distance plots show how the model estimates variability and checks for influential observations.
+
+![Gene-wise, fitted and final DESeq2 dispersion estimates.](../results/deseq2_airway/dispersion_plot.png){fig-alt="Gene-wise, fitted and final DESeq2 dispersion estimates."}
+
+![Cook's distance by sample, with the nominal diagnostic cutoff.](../results/deseq2_airway/cooks_distance.png){fig-alt="Cook's distance by sample, with the nominal diagnostic cutoff."}
+
+![Sample PCA on the 500 most variable VST genes. Color identifies treatment and shape identifies donor.](../results/deseq2_airway/pca.png){fig-alt="Sample PCA on the 500 most variable VST genes. Color identifies treatment and shape identifies donor."}
+
+PC1 and PC2 explain **43.0%** and **25.4%** of variation across the **500 most variable genes after variance-stabilizing transformation (VST)**. Exploratory QC used `blind = TRUE`. The sample-distance heatmap uses Euclidean distances computed from the full retained-gene VST matrix.
+
+![Euclidean distances between samples on VST counts for all retained genes.](../results/deseq2_airway/sample_distances.png){fig-alt="Euclidean distances between samples on VST counts for all retained genes."}
+
+## Differential expression analysis
+
+The primary DESeq2 model, `~ cell + dex`, accounts for donor pairing through a fixed cell-line effect. The contrast was `trt` versus `untrt`, with `untrt` as the reference. The analysis used median-ratio normalization, a parametric dispersion fit, a two-sided Wald test, and Benjamini–Hochberg (BH) adjustment with `padj < 0.05`. Independent filtering used the mean normalized count. See the [analysis plan](../docs/analysis_plan.md) and [decision log](../docs/decision-log.md).
+
+::: {.table-responsive}
+
+| Measure | Genes |
+| --- | --- |
+| Input features | 63,677 |
+| After prefiltering | 16,139 |
+| Valid adjusted P value | 15,826 |
+| Independent filtering: adjusted P unavailable | 313 |
+| Significant | 4,081 |
+| Upregulated | 2,190 |
+| Downregulated | 1,891 |
+| Significant, abs(LFC) < 1 | 3,130 |
+
+:::
+
+Sources: [formal analysis summary](../results/deseq2_airway/analysis_summary.tsv), [screening summary](../results/volcano_deg/screening_summary.tsv), [upregulated DEG table](../results/volcano_deg/deg_up.tsv), and [downregulated DEG table](../results/volcano_deg/deg_down.tsv). DEG direction is based on the sign of the unshrunken log₂ fold change. The count of smaller effects describes statistically significant genes with absolute log₂ fold change below 1; they remain in the DEG lists.
+
+![MA plot of unshrunken log2 fold changes against mean normalized expression.](../results/deseq2_airway/ma_plot.png){fig-alt="MA plot of unshrunken log2 fold changes against mean normalized expression."}
+
+![Volcano plot of unshrunken log2 fold changes against negative log10 BH-adjusted P values.](../results/volcano_deg/volcano.png){fig-alt="Volcano plot of unshrunken log2 fold changes against negative log10 BH-adjusted P values."}
+
+The volcano omits the 313 genes without an adjusted P value. All retained genes had a raw P value.
+
+## Functional enrichment
+
+::: {.table-responsive}
+
+| Database | Direction | Background | Foreground | Tested | BH < 0.05 |
+| --- | --- | --- | --- | --- | --- |
+| BP | up | 11,670 | 1,884 | 2,133 | 34 |
+| BP | down | 11,670 | 1,570 | 2,133 | 20 |
+| MF | up | 12,010 | 1,919 | 591 | 7 |
+| MF | down | 12,010 | 1,606 | 591 | 5 |
+| CC | up | 12,148 | 1,953 | 474 | 30 |
+| CC | down | 12,148 | 1,636 | 474 | 12 |
+| KEGG | up | 5,713 | 1,035 | 348 | 81 |
+| KEGG | down | 5,713 | 780 | 348 | 14 |
+
+:::
+
+Source: [enrichment summary](../results/enrichment_airway/enrichment_summary.tsv). The candidate universe starts with all genes with finite adjusted P values, regardless of significance. Mapping and annotation eligibility then define a separate background for each database. Each foreground contains the directional DEGs that belong to that background. Terms with 10–500 unique background genes were tested with a one-sided hypergeometric test. GO used direct annotations in BP, MF, and CC after one-to-one Ensembl-to-Entrez mapping within the eligible gene set. KEGG additionally required one-to-one mapping from Entrez to human KEGG identifiers and membership in an annotated human pathway. BH was applied separately to each database-by-direction family, including zero-overlap terms. See the [mapping and eligibility rules](../results/volcano_deg/enrichment_background_rules.md) and [aggregate background coverage](../results/volcano_deg/enrichment_background_summary.tsv). The two mixed GO/KEGG PDFs from the older public baseline are outside this v1.0 report.
+
+The archived analysis found 34 significant GO BP terms among upregulated genes and 20 among downregulated genes. It found 81 significant KEGG pathways for upregulated genes and 14 for downregulated genes. The tests were run separately by direction, and term counts depend on the foreground and background. Over-representation does not measure pathway activity.
+
+**Reproduction scope.** These are existing results. The SQLite files from [org.Hs.eg.db 3.18.0](https://bioconductor.uib.no/packages/3.18/data/annotation/html/org.Hs.eg.db.html) and [GO.db 3.18.0](https://bioconductor.uib.no/packages/3.18/data/annotation/html/GO.db.html) were verified against the recorded hashes and passed integrity checks. Exact reproduction of the historical enrichment workflow requires all six inputs to match the [annotation SHA-256 manifest](../reproducibility/annotation-sha256.txt), including the four historical KEGG files. The historical KEGG source files are outside the public distribution pending authorization. Current KEGG API responses cannot establish exact reproduction. The combined Volcano/background and enrichment workflows require the historical inputs. This report displays the existing Volcano plot and aggregate enrichment tables, and exact historical clean-clone reproduction remains pending.
+
+## Supplementary analyses
+
+### G1. Donor pairing
+
+The supplementary unpaired model used `~ dex` with the same samples and prefilter as the primary model. The LFC Spearman correlation was 0.9946 across 16,139 jointly estimable genes. Of 15,798 genes with valid adjusted P values in both fits, 2,674 were significant in both (Jaccard 0.6414). The primary paired model remains the basis for the DE lists. See the [G1 comparison](../results/sensitivity/pairing/comparison_summary.tsv) and [DEG overlap](../results/sensitivity/pairing/deg_overlap.tsv).
+
+![Comparison of unshrunken log2 fold changes from the paired and unpaired models.](../results/sensitivity/pairing/lfc_comparison.png){fig-alt="Comparison of unshrunken log2 fold changes from the paired and unpaired models."}
+
+### G2. Low-count filtering
+
+Separate paired fits used minimum counts of 5, 10, or 20 in at least four samples, with BH applied separately within each fit. The 10-count fit matched the formal reference.
+
+::: {.table-responsive}
+
+| Alternative vs 10 | Shared denominator | Shared DEG | Jaccard |
+| --- | --- | --- | --- |
+| 5 | 15,826 | 4,056 | 0.9873 |
+| 20 | 14,557 | 3,965 | 0.9848 |
+
+:::
+
+Each overlap denominator counts genes with valid adjusted P values in both that fit and the 10-count fit. See the [G2 fit summary](../results/sensitivity/low_count/model_summary.tsv) and [DEG overlap](../results/sensitivity/low_count/deg_overlap.tsv).
+
+### G3. Descriptive expression heatmap
+
+![Design-aware VST expression heatmap of selected upregulated and downregulated genes, with sample columns kept in donor pairs.](../results/heatmap/gene_expression_heatmap.png){fig-alt="Design-aware VST expression heatmap of selected upregulated and downregulated genes, with sample columns kept in donor pairs."}
+
+The heatmap displays 20 upregulated and 20 downregulated genes from the formal DEG lists. The expression matrix used design-aware VST with `blind = FALSE` and row-wise z-scores. Clustering was performed separately by direction and the column order preserves donor pairs. The same samples supplied the gene selection and expression display, so this figure provides no independent statistical validation. See the [selected genes](../results/heatmap/selected_genes.tsv) and [display matrix](../results/heatmap/display_matrix.tsv).
+
+## Limitations and reproducibility
+
+Four donor pairs limit estimation of donor-specific responses and the ability to separate undocumented technical effects. Library-preparation batch and sequencing lane were unavailable. The data represent one in-vitro system, dose, and time point. Statistical significance, effect size, and biological relevance require separate interpretation. Mapping coverage and overlapping gene sets constrain pathway interpretation.
+
+See the [README](../README.md), [validated R lockfile](../renv.lock), and [empty-library restore evidence](../reproducibility/renv-validation.md). The locked R environment and isolated Quick Start have been validated. The public clean-clone route covers paired DESeq2 and G1–G3, with G3 using the checked-in formal directional DEG tables. That clean-clone test remains pending.
+
+## Conclusion
+
+The paired reanalysis identified 4,081 genes with differential expression after dexamethasone exposure in four donor-matched airway smooth muscle cell lines. The archived enrichment analysis found over-represented GO terms and KEGG pathways in both directions. Effect estimates were broadly similar across the supplementary fits, while the choice to model donor pairing affected DEG membership. These findings apply to the sampled cells under the study conditions; further experiments would be needed to establish functional or patient-level effects.

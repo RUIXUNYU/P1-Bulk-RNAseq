@@ -1,0 +1,4 @@
+threshold	minimum_samples	samples	genes_retained	genes_prefiltered_out	valid_pvalue	valid_padj	pvalue_NA	padj_NA	independent_filter_NA	cook_cutoff_pvalue_NA	other_pvalue_NA	significant	up	down	design_rank	residual_df	dispersion_fit	dispersion_outliers	failed_beta_convergence	missing_final_dispersion	independent_filter_threshold	nominal_cooks_cutoff	max_cooks_all_samples	cook_cells_above_nominal_cutoff	genes_with_finite_default_max_cooks	missing_cook_cells	replaced_counts
+5	4	8	18032	45645	18032	16284	0	1748	1748	0	0	4113	2229	1884	5	3	parametric	126	0	0	8.83734192616483	28.237080837755	8.01510742687108	0	0	0	0
+10	4	8	16139	47538	16139	15826	0	313	313	0	0	4081	2190	1891	5	3	parametric	124	0	0	10.3191932888611	28.237080837755	8.04659807736424	0	0	0	0
+20	4	8	14557	49120	14557	14557	0	0	0	0	0	4008	2136	1872	5	3	parametric	126	0	0	13.5319987699661	28.237080837755	8.09873315967735	0	0	0	0
