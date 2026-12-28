@@ -34,3 +34,31 @@ env -u R_LIBS R_LIBS_SITE=NULL R_LIBS_USER="$P1_RESTORE_LIB" bash quick_start.sh
 Export the three path variables so that the R process can read them. Quick Start invokes `Rscript --vanilla`, so it needs the explicit restored-library path even when the project has a renv profile. Check package versions against the comparison table before accepting any run.
 
 This validates the dependency environment and the standalone Quick Start. An empty-library restore without the verified source cellar was not tested separately. Public clean-clone verification of the full workflow, including G1–G3 and historical GO/KEGG inputs, remains pending. Historical annotation files are separate inputs and are not delivered by the R lockfile.
+
+## Third-party license: renv bootstrap
+
+The [activation script](../renv/activate.R) is generated from the `inst/resources/activate.R` template in [renv 1.3.1](https://cran.r-project.org/package=renv). The [CRAN source archive](https://cran.r-project.org/src/contrib/renv_1.3.1.tar.gz) matches the recorded SHA-256 in the [source manifest](renv-source-manifest.tsv). Its DESCRIPTION records `MIT + file LICENSE`. The copyright notice below uses the year and holder listed in that archive's LICENSE. This notice applies to the renv activation script.
+
+```text
+MIT License
+
+Copyright (c) 2026 Posit Software, PBC
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
