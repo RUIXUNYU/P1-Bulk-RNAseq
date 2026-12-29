@@ -33,7 +33,7 @@ env -u R_LIBS R_LIBS_SITE=NULL R_LIBS_USER="$P1_RESTORE_LIB" bash quick_start.sh
 
 Export the three path variables so that the R process can read them. Quick Start invokes `Rscript --vanilla`, so it needs the explicit restored-library path even when the project has a renv profile. Check package versions against the comparison table before accepting any run.
 
-This validates the dependency environment and the standalone Quick Start. An empty-library restore without the verified source cellar was not tested separately. Public clean-clone verification of the full workflow, including G1–G3 and historical GO/KEGG inputs, remains pending. Historical annotation files are separate inputs and are not delivered by the R lockfile.
+This validates the dependency environment and the standalone Quick Start. An empty-library restore without the verified source cellar was not tested separately. The public GitHub clean-clone at candidate commit `d111bcf42ac7c0abeb17ba79c70a95e3bddec48f` independently downloaded the pinned source archives and verified Quick Start, paired DESeq2, and G1–G3. End-to-end reproduction of the historical GO/KEGG workflow remains unverified. Historical annotation files are separate inputs and are not delivered by the R lockfile.
 
 ## Third-party license: renv bootstrap
 

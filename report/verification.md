@@ -29,4 +29,4 @@ quarto render report/analysis.qmd --to html --no-execute
 
 The [versions](software-versions.tsv) distinguish rendering tools from the analysis environment. Verify the delivered files from the report directory with `sha256sum -c SHA256SUMS`.
 
-Public clean-clone acceptance for the analysis remains **NOT VERIFIED**. Exact historical enrichment reproduction requires the verified GO inputs and authorized copies of the original KEGG inputs with matching hashes. KEGG redistribution authorization remains **NOT VERIFIED**.
+Public GitHub clean-clone acceptance for Quick Start, paired DESeq2, G1–G3, and the report passed at candidate commit `d111bcf42ac7c0abeb17ba79c70a95e3bddec48f`. Public download and byte-level verification of the eight separate TSV files remain **NOT VERIFIED**. Exact historical enrichment reproduction requires the verified GO inputs and authorized copies of the original KEGG inputs with matching hashes. KEGG redistribution authorization remains **NOT VERIFIED**.

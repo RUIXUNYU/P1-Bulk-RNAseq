@@ -38,7 +38,7 @@ Four donor pairs limit power for modest effects and donor-specific responses. Li
 
 ## G. Completed sensitivity analyses and descriptive heatmap
 
-G1–G3 ran and were checked locally on Ubuntu 24.04 WSL2 with R 4.3.3 and DESeq2 1.42.1. These checks are separate from the historical isolated-library reproduction of the formal workflow. Verification from a public clean clone that includes G1–G3 is pending.
+G1–G3 ran and were checked locally on Ubuntu 24.04 WSL2 with R 4.3.3 and DESeq2 1.42.1. These checks are separate from the historical isolated-library reproduction of the formal workflow. Verification of G1–G3 from a public GitHub clean clone passed at candidate commit `d111bcf42ac7c0abeb17ba79c70a95e3bddec48f`.
 
 ### G1. Sensitivity analysis — donor pairing
 
@@ -66,8 +66,8 @@ Select up to 20 genes per direction from the formal DEG tables, ordered by ascen
 
 The v1.0 scope is frozen to 56 repository candidates and eight statistical downloads, with Quarto as a separate report deliverable. The historical enrichment results remain part of the formal analysis. The two mixed GO/KEGG PDFs from the older public baseline are outside the v1.0 distribution. The independent metadata CSV, evidence matrix, and English research talk are deferred.
 
-The [locked R environment and Quick Start](../reproducibility/renv-validation.md) were verified in an independent empty library. Public clean-clone verification of the selected release commit remains pending. Use a clean clone at a recorded commit SHA on Ubuntu 24.04 WSL2 with R 4.3.3 and Bioconductor 3.18.
+The [locked R environment and Quick Start](../reproducibility/renv-validation.md) were verified in an independent empty library. The public GitHub clean clone verified Quick Start, the paired DESeq2 fit, G1–G3, and the Quarto HTML for the candidate SHA above on Ubuntu 24.04.5 WSL2 with R 4.3.3 and Bioconductor 3.18. The eight independent local TSV checksums matched. External downloads remain pending.
 
 1. Follow the [public route](../README.md#public-workflow-de-and-g1g3) for Quick Start, the formal paired DESeq2 fit, and G1–G3. For G3, use the checked-in formal directional DEG tables with the reproduced primary DE table and sample QC. Compare the regenerated outputs with the archived references. Record comparison denominators, any numerical or rendering differences, and the environment.
-2. For [historical enrichment](../README.md#historical-enrichment-with-authorized-inputs), obtain both GO SQLite files from the official Bioconductor 3.18 archives and the four KEGG files through an authorized route. Check all six entries in the [annotation manifest](../reproducibility/annotation-sha256.txt). The combined Volcano/background and enrichment stages are outside the public route. End-to-end historical clean-clone verification remains pending; current KEGG data are outside the exact-reproduction scope.
+2. For [historical enrichment](../README.md#historical-enrichment-with-authorized-inputs), obtain both GO SQLite files from the official Bioconductor 3.18 archives and the four KEGG files through an authorized route. Check all six entries in the [annotation manifest](../reproducibility/annotation-sha256.txt). A separate plot-only replay from the formal DESeq2 table matched the archived Volcano PNG bytes and the PDF page pixels at 144 DPI. The combined Volcano/background and enrichment stages are outside the public route. End-to-end historical clean-clone verification remains pending; current KEGG data are outside the exact-reproduction scope.
 3. The [scientific report (HTML)](../report/analysis.html) was rendered from the [Quarto source](../report/analysis.qmd) using saved results and approved figures. An independent local render using Quarto 1.11.10 and Pandoc 3.10 reproduced the accepted HTML byte for byte. See the [report validation record](../report/verification.md) for the rendering command and checks.

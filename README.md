@@ -5,7 +5,7 @@
 - **Main finding.** The paired analysis identified 4,081 significant genes at `padj < 0.05`. Genes with higher expression after dexamethasone treatment were enriched for actin cytoskeleton terms.
 - **Tools and repository.** R, Bioconductor (`airway` and DESeq2), and ggplot2. [P1-Bulk-RNAseq on GitHub](https://github.com/RUIXUNYU/P1-Bulk-RNAseq)
 
-**Project status.** The primary analysis is complete and was independently reproduced on Ubuntu 24.04 under WSL2 with R 4.3.3 and Bioconductor 3.18, using the packaged `airway` counts and archived, checksum-verified annotations. G1–G3 are complete and verified locally. Public release of their artifacts and clean-clone verification are pending.
+**Project status.** The primary analysis is complete and was independently reproduced on Ubuntu 24.04 under WSL2 with R 4.3.3 and Bioconductor 3.18, using the packaged `airway` counts and archived, checksum-verified annotations. Public GitHub clean-clone verification passed for Quick Start, the paired DESeq2 analysis, G1–G3, and the Quarto report at candidate commit `d111bcf42ac7c0abeb17ba79c70a95e3bddec48f`. The statistical downloads and formal release are pending.
 
 ## Quick start
 
@@ -48,7 +48,7 @@ The upregulated and downregulated sets yielded 34 and 20 significant GO Biologic
 | Differential expression | [Volcano PNG](results/volcano_deg/volcano.png), [volcano PDF](results/volcano_deg/volcano.pdf), [upregulated genes](results/volcano_deg/deg_up.tsv), [downregulated genes](results/volcano_deg/deg_down.tsv), [screening summary](results/volcano_deg/screening_summary.tsv) |
 | Functional enrichment | [Aggregate summary](results/enrichment_airway/enrichment_summary.tsv), [background and mapping rules](results/volcano_deg/enrichment_background_rules.md), [background coverage](results/volcano_deg/enrichment_background_summary.tsv), [analysis parameters](results/enrichment_airway/analysis_parameters.md) |
 
-The workflow generates the complete DESeq2 table at `results/large/deseq2_airway/differential_expression.tsv`. The eight full enrichment tables and per-gene background audit remain local reference outputs. The v1.0 download scope includes one authoritative copy of the full DESeq2 table and seven G1/G2 tables. These eight downloads are pending publication.
+The workflow generates the complete DESeq2 table at `results/large/deseq2_airway/differential_expression.tsv`. The eight full enrichment tables and per-gene background audit remain local reference outputs. The v1.0 download scope includes one authoritative copy of the full DESeq2 table and seven G1/G2 tables. The eight frozen local files matched their recorded SHA-256 hashes. The planned delivery is eight separate GitHub Release assets. Public download links and download-side SHA-256 verification remain pending.
 
 ## Sensitivity analyses and expression heatmap
 
@@ -88,7 +88,7 @@ The [project MIT license](LICENSE) covers the project software and documentation
 - **Verified outputs.** The three-stage run reproduced 17 statistical and audit tables and six PNGs byte for byte. The pages of all three PDFs rendered identically to the original exports.
 - **Verified inputs.** `airway` 1.22.0 supplied the gene counts. Enrichment used the Bioconductor 3.18 annotation databases `org.Hs.eg.db` and `GO.db` 3.18.0 and the archived KEGG human pathway files from the original run. All six annotation files matched their recorded SHA-256 hashes.
 - **Verified locked environment.** An isolated `renv` restore matched all 58 recorded versions, and Quick Start matched its eight reference outputs. See the [lockfile](renv.lock) and [restore evidence](reproducibility/renv-validation.md).
-- **Independent validation from a local candidate clone.** On Ubuntu 24.04.5 LTS under WSL2 with R 4.3.3 and Bioconductor 3.18, an isolated restore matched all 58 baseline package versions. Quick Start, the paired DESeq2 results, and G1–G3 passed comparisons against archived references. The G3 PDF matched at the page-pixel level. The Volcano PNG and PDF were checked as archived figures. GitHub public clean-clone acceptance remains pending. Clean-clone regeneration of the combined Volcano/background and historical enrichment stages remains unverified.
+- **Independent validation from a local candidate clone.** On Ubuntu 24.04.5 LTS under WSL2 with R 4.3.3 and Bioconductor 3.18, an isolated restore matched all 58 baseline package versions. Quick Start, the paired DESeq2 results, and G1–G3 passed comparisons against archived references. The G3 PDF matched at the page-pixel level. The Volcano PNG and PDF were checked as archived figures. An independent clone from public GitHub at the candidate SHA above confirmed the same public analysis outputs and reproduced the Quarto HTML byte for byte. Clean-clone regeneration of the combined Volcano/background and historical enrichment stages remains unverified.
 - **Outside the verification scope.** Other operating systems, R versions, and compiler toolchains, the use of newer or live GO or KEGG data, and rebuilding the original gene-count matrix from FASTQ. Exact reproduction from a fresh checkout requires the archived annotation files in addition to the repository contents.
 
 [Direct package versions](reproducibility/r-package-versions.tsv) and [annotation checksums](reproducibility/annotation-sha256.txt) are recorded. The full independent-run logs and resolved package installation plan are archived locally under `outputs/logs/independent_reproduction/`. The project version manifest covers direct dependencies. For the specific transitive versions used in the verification, consult the archived installation plan.
@@ -97,7 +97,7 @@ In the earlier full run, the analysis scripts completed without R warnings or er
 
 ### Public workflow: DE and G1–G3
 
-Public clean-clone acceptance is pending. Restore the isolated R library using the [restore instructions](reproducibility/renv-validation.md), then run `bash quick_start.sh`. The intended public checks cover the formal paired DESeq2 stage and G1–G3. G3 uses the checked-in formal upregulated and downregulated DEG tables with the regenerated DESeq2 and sample QC outputs. These checks use no KEGG snapshots.
+The public workflow was verified at the candidate SHA above. Restore the isolated R library using the [restore instructions](reproducibility/renv-validation.md), then run `bash quick_start.sh`. The intended public checks cover the formal paired DESeq2 stage and G1–G3. G3 uses the checked-in formal upregulated and downregulated DEG tables with the regenerated DESeq2 and sample QC outputs. These checks use no KEGG snapshots.
 
 From the candidate repository root, set and export `P1_RESTORE_LIB` to the absolute restored-library path, then run in a fresh directory:
 
@@ -117,7 +117,7 @@ Rscript --vanilla scripts/sensitivity_low_count.R > outputs/logs/sensitivity_low
 Rscript --vanilla scripts/airway_gene_heatmap.R > outputs/logs/airway_gene_heatmap.log 2>&1
 ```
 
-Compare the regenerated DE table, QC and G1–G3 outputs with the formal references and the published artifacts when available. Use the existing Volcano figure and DEG tables for public reporting. Regeneration by the combined Volcano and background script requires the historical KEGG input described below.
+Compare the regenerated DE table, QC and G1–G3 outputs with the formal references and the published artifacts when available. Use the archived Volcano figure and DEG tables for public reporting. In a separate plot-only test, the plotting expressions in the Volcano script rebuilt the PNG byte for byte from the frozen DESeq2 table and reproduced the single-page PDF pixels at 144 DPI. The archived PDF retains its original export metadata. Running the combined Volcano/background script still requires the historical KEGG inputs described below.
 
 ### Historical enrichment with authorized inputs
 

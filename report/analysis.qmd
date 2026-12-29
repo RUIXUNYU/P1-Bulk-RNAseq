@@ -10,7 +10,7 @@ format:
     embed-resources: true
 ---
 
-> **Release status.** This report presents the completed analysis from saved tables and figures. The locked R environment was restored and Quick Start ran in a separate library under Ubuntu 24.04 WSL2, R 4.3.3 and Bioconductor 3.18. Public clean-clone validation remains pending.
+> **Release status.** This report presents the completed analysis from saved tables and figures. The locked R environment was restored and Quick Start ran in a separate library under Ubuntu 24.04 WSL2, R 4.3.3 and Bioconductor 3.18. The public GitHub clean clone at candidate commit `d111bcf42ac7c0abeb17ba79c70a95e3bddec48f` verified the paired DESeq2 workflow and G1–G3, and reproduced the HTML stored at that commit. The eight separate statistical downloads are pending.
 
 ## Introduction
 
@@ -76,7 +76,7 @@ Sources: [formal analysis summary](../results/deseq2_airway/analysis_summary.tsv
 
 ![Volcano plot of unshrunken log2 fold changes against negative log10 BH-adjusted P values.](../results/volcano_deg/volcano.png){fig-alt="Volcano plot of unshrunken log2 fold changes against negative log10 BH-adjusted P values."}
 
-The volcano omits the 313 genes without an adjusted P value. All retained genes had a raw P value.
+The volcano omits the 313 genes without an adjusted P value. All retained genes had a raw P value. A plot-only replay from the formal DESeq2 table matched the archived PNG byte for byte and the PDF page pixels at 144 DPI.
 
 ## Functional enrichment
 
@@ -134,7 +134,7 @@ The heatmap displays 20 upregulated and 20 downregulated genes from the formal D
 
 Four donor pairs limit estimation of donor-specific responses and the ability to separate undocumented technical effects. Library-preparation batch and sequencing lane were unavailable. The data represent one in-vitro system, dose, and time point. Statistical significance, effect size, and biological relevance require separate interpretation. Mapping coverage and overlapping gene sets constrain pathway interpretation.
 
-See the [README](../README.md), [validated R lockfile](../renv.lock), and [empty-library restore evidence](../reproducibility/renv-validation.md). The locked R environment and isolated Quick Start have been validated. The public clean-clone route covers paired DESeq2 and G1–G3, with G3 using the checked-in formal directional DEG tables. That clean-clone test remains pending.
+See the [README](../README.md), [validated R lockfile](../renv.lock), and [empty-library restore evidence](../reproducibility/renv-validation.md). The locked R environment and isolated Quick Start have been validated. The public clean-clone route covers paired DESeq2 and G1–G3, with G3 using the checked-in formal directional DEG tables. That public route passed for the candidate commit identified above. Public download of the eight separate TSV files and exact historical clean-clone reproduction remain unverified.
 
 ## Conclusion
 
